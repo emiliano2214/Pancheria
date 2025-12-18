@@ -1,0 +1,141 @@
+﻿@model Pancheria.Models.Compra
+@using Pancheria.Models
+@{
+    ViewData["Title"] = (Model?.IdCompra > 0) ? "Editar Compra" : "Nueva Compra";
+
+    var isEdit = Model?.IdCompra > 0;
+    var actionName = isEdit ? "Editar" : "Crear";
+
+    // Forzar controller "Compras" y pasar id solo si edita
+    var actionUrl = Url.Action(actionName, "Compras",
+        new { id = (isEdit ? Model!.IdCompra : (int?)null) });
+
+    // Datos auxiliares desde el controlador
+    var ingredientes = (ViewData["Ingredientes"] as List<Ingrediente>) ?? new();
+    var compraIngredientes = Model?.CompraIngredientes ?? new List<CompraIngrediente>();
+}
+
+<form action="@actionUrl"
+      method="post"
+      novalidate
+      class="needs-validation">
+
+    @Html.AntiForgeryToken()
+
+    @if (isEdit)
+    {
+        <input type="hidden" asp-for="IdCompra" />
+    }
+
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+    <div class="row g-3 align-items-center mb-3">
+        <div class="col-md-6">
+            <label asp-for="Fecha" class="form-label">Fecha</label>
+            <input asp-for="Fecha" type="datetime-local" class="form-control" required />
+            <span class="text-danger" asp-validation-for="Fecha"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="UsuarioId" class="form-label">Usuario</label>
+            <select asp-for="UsuarioId"
+                    asp-items="@(ViewData["UsuarioId"] as SelectList)"
+                    class="form-select" required>
+                <option value="">-- Seleccione --</option>
+            </select>
+            <span class="text-danger" asp-validation-for="UsuarioId"></span>
+        </div>
+    </div>
+
+    <hr />
+
+    <h5 class="mb-3">Ingredientes de la compra</h5>
+
+    <div class="row g-3">
+        @foreach (var ing in ingredientes)
+        {
+            var seleccionado = compraIngredientes.Any(ci => ci.IdIngrediente == ing.IdIngrediente);
+            var cantidad = compraIngredientes.FirstOrDefault(ci => ci.IdIngrediente == ing.IdIngrediente)?.Cantidad ?? 0;
+
+            <div class="col-12 col-md-4">
+                <div class="form-check mb-1">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           id="chk_@ing.IdIngrediente"
+                           name="IngredienteSeleccionados"
+                           value="@ing.IdIngrediente"
+                           @(seleccionado ? "checked" : null) />
+                    <label for="chk_@ing.IdIngrediente" class="form-check-label fw-semibold">
+                        @ing.Nombre
+                    </label>
+                </div>
+
+                <input type="number"
+                       class="form-control"
+                       name="Cantidades[@ing.IdIngrediente]"
+                       placeholder="Cantidad"
+                       min="1"
+                       step="1"
+                       value="@(seleccionado && cantidad > 0 ? cantidad : 0)"
+                       @(seleccionado ? null : "disabled") />
+            </div>
+        }
+    </div>
+
+    <hr class="my-4" />
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">
+            <i class="fa-regular fa-floppy-disk me-1"></i> Guardar
+        </button>
+        <a href="@Url.Action("Index", "Compras")" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-rotate-left me-1"></i> Volver
+        </a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Habilitar/deshabilitar cantidad según checkbox
+        function syncCantidad(cb) {
+            const id = cb.value;
+            // Evitamos problemas con corchetes usando getElementsByName
+            const qty = document.getElementsByName(`Cantidades[${id}]`)[0];
+            if (!qty) return;
+
+            if (cb.checked) {
+                qty.disabled = false;
+                qty.required = true;
+                if (!qty.value || Number(qty.value) <= 0) qty.value = 1;
+            } else {
+                qty.value = "";
+                qty.required = false;
+                qty.disabled = true;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Estado inicial (edición o postback)
+            document
+                .querySelectorAll('input[type="checkbox"][name="IngredienteSeleccionados"]')
+                .forEach(cb => syncCantidad(cb));
+
+            // Cambios en vivo (delegación)
+            document.addEventListener('change', function (e) {
+                if (e.target && e.target.matches('input[type="checkbox"][name="IngredienteSeleccionados"]')) {
+                    syncCantidad(e.target);
+                }
+            });
+
+            // Validación Bootstrap (no bloqueante)
+            document.querySelectorAll('form.needs-validation').forEach(form => {
+                form.addEventListener('submit', function (e) {
+                    if (!form.checkValidity()) { e.preventDefault(); e.stopPropagation(); }
+                    form.classList.add('was-validated');
+                });
+            });
+        });
+    </script>
+}
+

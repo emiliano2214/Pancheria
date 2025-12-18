@@ -1,0 +1,76 @@
+﻿@model Pancheria.Models.ProductoIngrediente
+@{
+    // Detecta si es edición (existe combinación de claves)
+    bool isEdit = Model != null && Model.IdProducto > 0 && Model.IdIngrediente > 0;
+    string actionName = (string)ViewContext.RouteData.Values["action"]!;
+    ViewData["Title"] = isEdit ? "Editar Componente" : "Nuevo Componente";
+}
+
+<form asp-action="@actionName" method="post" class="needs-validation" novalidate>
+    @Html.AntiForgeryToken()
+
+    @* En edición, las claves no deberían cambiar; mostrarlas deshabilitadas y mandar hidden *@
+    @if (isEdit)
+    {
+        <input type="hidden" asp-for="IdProducto" />
+        <input type="hidden" asp-for="IdIngrediente" />
+    }
+
+    <div class="row g-3">
+        <div class="col-md-5">
+            <label class="form-label">Producto</label>
+            @if (isEdit)
+            {
+                <input class="form-control" value="@(Model.Producto?.Nombre ?? $"ID {Model.IdProducto}")" disabled />
+            }
+            else
+            {
+                <select asp-for="IdProducto" class="form-select" asp-items="@(ViewBag.IdProducto)">
+                    <option value="">-- Seleccionar producto --</option>
+                </select>
+                <div class="text-danger">@Html.ValidationMessageFor(m => m.IdProducto)</div>
+            }
+        </div>
+
+        <div class="col-md-5">
+            <label class="form-label">Ingrediente</label>
+            @if (isEdit)
+            {
+                <input class="form-control" value="@(Model.Ingrediente?.Nombre ?? $"ID {Model.IdIngrediente}")" disabled />
+            }
+            else
+            {
+                <select asp-for="IdIngrediente" class="form-select" asp-items="@(ViewBag.IdIngrediente)">
+                    <option value="">-- Seleccionar ingrediente --</option>
+                </select>
+                <div class="text-danger">@Html.ValidationMessageFor(m => m.IdIngrediente)</div>
+            }
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Cantidad</label>
+            <input asp-for="Cantidad" type="number" class="form-control text-end" min="0" step="1" required />
+            <div class="text-danger">@Html.ValidationMessageFor(m => m.Cantidad)</div>
+        </div>
+    </div>
+
+    <hr />
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">
+            <i class="fa-regular fa-floppy-disk me-1"></i> Guardar
+        </button>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-rotate-left me-1"></i> Volver
+        </a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $('form.needs-validation').on('submit', function (e) {
+            if (!this.checkValidity()) { e.preventDefault(); e.stopPropagation(); }
+            $(this).addClass('was-validated');
+        });
+    </script>
+}

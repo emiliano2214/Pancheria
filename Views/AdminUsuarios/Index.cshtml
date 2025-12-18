@@ -1,0 +1,37 @@
+﻿@model IEnumerable<Pancheria.Controllers.UserWithRolesVM>
+@{
+    ViewData["Title"] = "Usuarios";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="fa-solid fa-users me-2"></i>Usuarios</h2>
+    <a asp-route="AdminUsuarios_SinRol" class="btn btn-outline-warning">
+        <i class="fa-regular fa-circle-xmark me-1"></i> Sin rol
+    </a>
+</div>
+
+<table class="table table-striped table-bordered align-middle">
+    <thead>
+        <tr>
+            <th>Email</th>
+            <th>Usuario</th>
+            <th>Roles</th>
+            <th style="width:120px;">Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td>@u.Email</td>
+                <td>@u.UserName</td>
+                <td>@(u.Roles.Any() ? string.Join(", ", u.Roles) : "-")</td>
+                <td>
+                    <a asp-route="AdminUsuarios_Editar_Get" asp-route-id="@u.Id"
+                       class="btn btn-sm btn-outline-primary">
+                        <i class="fa-regular fa-pen-to-square"></i> Editar
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

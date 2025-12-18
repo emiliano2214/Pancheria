@@ -1,0 +1,59 @@
+﻿@model Pancheria.Models.CompraIngrediente
+@{
+    var actionName = (string)ViewContext.RouteData.Values["action"]!;
+    ViewData["Title"] = actionName == "Edit" ? "Editarar Compra-Ingrediente" : "Nuevo Compra-Ingrediente";
+}
+
+<form asp-action="@actionName" method="post" class="needs-validation" novalidate>
+    @Html.AntiForgeryToken()
+    @* En Editar incluimos el Id oculto *@
+    @if (actionName == "Editar")
+    {
+        <input type="hidden" asp-for="Id" />
+    }
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">Compra</label>
+            <select asp-for="IdCompra" class="form-select" asp-items="@(ViewBag.IdCompra)">
+                <option value="">-- Seleccionar compra --</option>
+            </select>
+            <div class="text-danger">@Html.ValidationMessageFor(m => m.IdCompra)</div>
+        </div>
+
+        <div class="col-md-5">
+            <label class="form-label">Ingrediente</label>
+            <select asp-for="IdIngrediente" class="form-select" asp-items="@(ViewBag.IdIngrediente)">
+                <option value="">-- Seleccionar ingrediente --</option>
+            </select>
+            <div class="text-danger">@Html.ValidationMessageFor(m => m.IdIngrediente)</div>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Cantidad</label>
+            <input asp-for="Cantidad" type="number" min="0" step="1" class="form-control text-end" required />
+            <div class="text-danger">@Html.ValidationMessageFor(m => m.Cantidad)</div>
+        </div>
+    </div>
+
+    <hr />
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">
+            <i class="fa-regular fa-floppy-disk me-1"></i> Guardar
+        </button>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-rotate-left me-1"></i> Volver
+        </a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Feedback visual de validación HTML5
+        $('form.needs-validation').on('submit', function (e) {
+            if (!this.checkValidity()) { e.preventDefault(); e.stopPropagation(); }
+            $(this).addClass('was-validated');
+        });
+    </script>
+}

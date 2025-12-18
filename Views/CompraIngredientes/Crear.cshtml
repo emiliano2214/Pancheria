@@ -1,0 +1,9 @@
+﻿@model Pancheria.Models.CompraIngrediente
+@{
+    ViewData["Title"] = "Nuevo Compra-Ingrediente";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="fa-solid fa-bowl-food me-2"></i>Agregar Ingrediente a Compra</h2>
+</div>
+
+@await Html.PartialAsync("FormCompraIngrediente", Model)

@@ -1,0 +1,9 @@
+﻿@model Pancheria.Models.ProductoIngrediente
+@{
+    ViewData["Title"] = "Nuevo Componente";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="fa-solid fa-bowl-food me-2"></i>Nuevo Componente para Producto</h2>
+</div>
+
+@await Html.PartialAsync("FormProductoIngrediente", Model)

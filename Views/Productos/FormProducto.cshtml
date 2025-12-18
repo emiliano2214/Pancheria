@@ -1,0 +1,88 @@
+﻿@model Pancheria.Models.Producto
+
+@{
+    var isEdit = Model != null && Model.IdProducto > 0;
+    var actionName = (string)ViewContext.RouteData.Values["action"]!;
+    ViewData["Title"] = isEdit ? "Editar Producto" : "Nuevo Producto";
+
+    // Lista de ingredientes desde ViewData
+    var ingredientesDisponibles = ViewData["Ingredientes"] as List<Pancheria.Models.Ingrediente> ?? new();
+}
+
+<form asp-action="@actionName" method="post" class="needs-validation" novalidate>
+    @Html.AntiForgeryToken()
+
+    @if (isEdit)
+    {
+        <input type="hidden" asp-for="IdProducto" />
+    }
+
+    <div class="row g-3">
+        <!-- Nombre -->
+        <div class="col-md-6">
+            <label class="form-label">Nombre</label>
+            <input asp-for="Nombre" class="form-control" required />
+            <div class="text-danger">@Html.ValidationMessageFor(m => m.Nombre)</div>
+        </div>
+
+        <!-- Precio -->
+        <div class="col-md-3">
+            <label class="form-label">Precio Venta</label>
+            <input asp-for="PrecioVenta" type="number" step="0.01" min="0" class="form-control text-end" required />
+            <div class="text-danger">@Html.ValidationMessageFor(m => m.PrecioVenta)</div>
+        </div>
+
+        <!-- Descripción -->
+        <div class="col-12">
+            <label class="form-label">Descripción</label>
+            <textarea asp-for="Descripcion" class="form-control" rows="3"></textarea>
+            <div class="text-danger">@Html.ValidationMessageFor(m => m.Descripcion)</div>
+        </div>
+    </div>
+
+    <hr />
+
+    <!-- Ingredientes -->
+    <h5>Ingredientes</h5>
+    <div class="row g-3">
+        @foreach (var ingrediente in ingredientesDisponibles)
+        {
+            var checkedValue = Model.ProductoIngredientes.Any(pi => pi.IdIngrediente == ingrediente.IdIngrediente);
+
+            <div class="col-md-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox"
+                           name="IngredienteIds" value="@ingrediente.IdIngrediente"
+                           id="ing_@ingrediente.IdIngrediente"
+                           @(checkedValue ? "checked" : "") />
+                    <label class="form-check-label" for="ing_@ingrediente.IdIngrediente">
+                        @ingrediente.Nombre
+                    </label>
+                </div>
+            </div>
+        }
+    </div>
+
+    <hr />
+
+    <!-- Botones -->
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">
+            <i class="fa-regular fa-floppy-disk me-1"></i> Guardar
+        </button>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-rotate-left me-1"></i> Volver
+        </a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Validación HTML5
+        $('form.needs-validation').on('submit', function (e) {
+            if (!this.checkValidity()) { e.preventDefault(); e.stopPropagation(); }
+            $(this).addClass('was-validated');
+        });
+    </script>
+}

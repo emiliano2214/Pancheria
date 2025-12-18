@@ -1,0 +1,56 @@
+﻿@model Pancheria.Models.Compra
+@{
+    ViewData["Title"] = "Nueva Compra";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="fa-solid fa-truck-ramp-box me-2"></i>Nueva Compra</h2>
+</div>
+
+@await Html.PartialAsync("CompraForm", Model)
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Habilitar/deshabilitar cantidad según el checkbox
+        function syncCantidad(cb) {
+            const id = cb.value;
+            // Evitar problemas con corchetes usando getElementsByName
+            const qty = document.getElementsByName(`Cantidades[${id}]`)[0];
+            if (!qty) return;
+
+            if (cb.checked) {
+                qty.disabled = false;
+                qty.required = true;
+                if (!qty.value || Number(qty.value) <= 0) qty.value = 1;
+            } else {
+                qty.value = "";
+                qty.required = false;
+                qty.disabled = true;
+            }
+        }
+
+        // Estado inicial (edición o postback)
+        document.addEventListener('DOMContentLoaded', function () {
+            document
+                .querySelectorAll('input[type="checkbox"][name="IngredienteSeleccionados"]')
+                .forEach(cb => syncCantidad(cb));
+        });
+
+        // Cambios en vivo (delegación)
+        document.addEventListener('change', function (e) {
+            if (e.target && e.target.matches('input[type="checkbox"][name="IngredienteSeleccionados"]')) {
+                syncCantidad(e.target);
+            }
+        });
+
+        // Validación Bootstrap (no bloqueante)
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('form.needs-validation').forEach(form => {
+                form.addEventListener('submit', function (e) {
+                    if (!this.checkValidity()) { e.preventDefault(); e.stopPropagation(); }
+                    this.classList.add('was-validated');
+                });
+            });
+        });
+    </script>
+}

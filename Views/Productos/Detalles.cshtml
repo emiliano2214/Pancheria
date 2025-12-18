@@ -1,0 +1,36 @@
+﻿@model Pancheria.Models.Producto
+
+@{
+    ViewData["Title"] = "Detalles del Producto";
+}
+
+<h2>@Model.Nombre</h2>
+
+<div class="mb-3">
+    <strong>Precio:</strong> @Model.PrecioVenta.ToString("C")
+</div>
+<div class="mb-3">
+    <strong>Descripción:</strong> @Model.Descripcion
+</div>
+
+<hr />
+
+<h4>Ingredientes</h4>
+@if (Model.ProductoIngredientes != null && Model.ProductoIngredientes.Any())
+{
+    <ul class="list-group">
+        @foreach (var pi in Model.ProductoIngredientes)
+        {
+            <li class="list-group-item">
+                @pi.Ingrediente.Nombre
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p class="text-muted">Este producto no tiene ingredientes asociados.</p>
+}
+
+<hr />
+<a asp-action="Index" class="btn btn-secondary">Volver</a>

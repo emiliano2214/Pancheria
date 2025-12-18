@@ -1,0 +1,69 @@
+﻿@model IEnumerable<Pancheria.Models.CompraIngrediente>
+@{
+    ViewData["Title"] = "Compra-Ingredientes";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="fa-solid fa-bowl-food me-2"></i>Compra-Ingredientes</h2>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="fa-solid fa-plus me-1"></i> Nuevo
+    </a>
+</div>
+
+<table id="tbl-ci" class="table table-striped table-bordered align-middle">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Compra</th>
+            <th>Ingrediente</th>
+            <th class="text-end">Cantidad</th>
+            <th style="width:150px;">Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var x in Model)
+        {
+            <tr>
+                <td>@x.Id</td>
+                <td>
+                    @x.IdCompra
+                    @* o mostrar algo más si cargás la navegación: @x.Compra?.Fecha.ToString("yyyy-MM-dd HH:mm") *@
+                </td>
+                <td>@(x.Ingrediente?.Nombre ?? $"ID {x.IdIngrediente}")</td>
+                <td class="text-end">@x.Cantidad</td>
+                <td>
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-sm btn-outline-secondary"
+                           asp-action="Detalles" asp-route-id="@x.Id" title="Ver">
+                            <i class="fa-regular fa-eye"></i>
+                        </a>
+                        <a class="btn btn-sm btn-outline-warning"
+                           asp-action="Editar" asp-route-id="@x.Id" title="Editar">
+                            <i class="fa-regular fa-pen-to-square"></i>
+                        </a>
+                        <form asp-action="Delete" asp-route-id="@x.Id" method="post" class="d-inline-block frm-delete">
+                            @Html.AntiForgeryToken()
+                            <button type="button" class="btn btn-sm btn-outline-danger btn-delete" title="Eliminar">
+                                <i class="fa-regular fa-trash-can"></i>
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('#tbl-ci').DataTable({ order: [[0, 'desc']] });
+
+            // Confirmación básica; si usás SweetAlert2, reemplazalo aquí
+            $('.btn-delete').on('click', function () {
+                const form = $(this).closest('form');
+                if (confirm('¿Eliminar el registro?')) form.submit();
+            });
+        });
+    </script>
+}

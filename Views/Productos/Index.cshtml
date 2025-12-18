@@ -1,0 +1,79 @@
+﻿@model IEnumerable<Pancheria.Models.Producto>
+@{
+    ViewData["Title"] = "Productos";
+    var isAdmin = User?.IsInRole("Admin") ?? false;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="fa-solid fa-hotdog"></i>Productos</h2>
+
+    @if (isAdmin)
+    {
+        <a asp-action="Crear" class="btn btn-primary">
+            <i class="fa-solid fa-plus me-1"></i> Nuevo Producto
+        </a>
+    }
+</div>
+
+<table id="tbl-productos" class="table table-striped table-bordered align-middle">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Nombre</th>
+            <th class="text-end">Precio Venta</th>
+            <th>Descripción</th>
+            @if (isAdmin)
+            {
+                <th style="width:130px;">Acciones</th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@p.IdProducto</td>
+                <td>@p.Nombre</td>
+                <td class="text-end">@p.PrecioVenta.ToString("N2")</td>
+                <td>@p.Descripcion</td>
+
+                @if (isAdmin)
+                {
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Detalles" asp-route-id="@p.IdProducto" title="Ver">
+                                <i class="fa-regular fa-eye"></i>
+                            </a>
+                            <a class="btn btn-sm btn-outline-warning" asp-action="Editar" asp-route-id="@p.IdProducto" title="Editar">
+                                <i class="fa-regular fa-pen-to-square"></i>
+                            </a>
+                            <form asp-action="Delete" asp-route-id="@p.IdProducto" method="post" class="d-inline-block frm-delete">
+                                @Html.AntiForgeryToken()
+                                <button type="button" class="btn btn-sm btn-outline-danger btn-delete" title="Eliminar">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+    <script>
+        $(function () {
+            const $tbl = $('#tbl-productos');
+            if ($.fn.DataTable.isDataTable($tbl)) {
+                $tbl.DataTable().clear().destroy();
+            }
+            $tbl.DataTable({ order: [[0, 'desc']] });
+
+            // Confirmación de eliminación (si hay botones)
+            $('.btn-delete').on('click', function () {
+                const form = $(this).closest('form');
+                if (confirm('¿Eliminar el producto?')) form.submit();
+            });
+        });
+    </script>
+}

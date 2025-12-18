@@ -1,0 +1,10 @@
+﻿@model Pancheria.Models.VentaProducto
+@{
+    ViewData["Title"] = "Editar Ítem de Venta";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="fa-solid fa-pen-to-square me-2"></i>Editar Ítem de Venta</h2>
+</div>
+
+@await Html.PartialAsync("FormVentaProducto", Model)
+    

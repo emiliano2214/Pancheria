@@ -1,0 +1,83 @@
+﻿@model IEnumerable<Pancheria.Models.Ingrediente>
+@{
+    ViewData["Title"] = "Ingredientes";
+    var isAdmin = User?.IsInRole("Admin") ?? false;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="fa-solid fa-carrot me-2"></i>Ingredientes</h2>
+
+    @if (isAdmin)
+    {
+        <a asp-controller="Ingrediente" asp-action="Crear" class="btn btn-primary">
+            <i class="fa-solid fa-plus me-1"></i> Nuevo Ingrediente
+        </a>
+    }
+</div>
+
+<table id="tbl-ingredientes" class="table table-striped table-bordered align-middle">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Nombre</th>
+            <th class="text-end">Precio Compra</th>
+            <th>Unidad</th>
+            @if (isAdmin)
+            {
+                <th style="width:130px;">Acciones</th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var i in Model)
+        {
+            <tr>
+                <td>@i.IdIngrediente</td>
+                <td>@i.Nombre</td>
+                <td class="text-end">@i.PrecioCompra.ToString("N2")</td>
+                <td>@i.UnidadMedida</td>
+
+                @if (isAdmin)
+                {
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a class="btn btn-sm btn-outline-warning"
+                               asp-controller="Ingrediente" asp-action="Editar" asp-route-id="@i.IdIngrediente" title="Editar">
+                                <i class="fa-regular fa-pen-to-square"></i>
+                            </a>
+
+                            <form asp-controller="Ingrediente" asp-action="Delete" asp-route-id="@i.IdIngrediente"
+                                  method="post" class="d-inline-block frm-delete">
+                                @Html.AntiForgeryToken()
+                                <button type="button" class="btn btn-sm btn-outline-danger btn-delete" title="Eliminar">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+    <script>
+        // Confirmación eliminar (si hay botones)
+        document.querySelectorAll('.btn-delete').forEach(btn => {
+            btn.addEventListener('click', e => {
+                const frm = e.currentTarget.closest('form');
+                if (confirm('¿Seguro que deseas eliminar este ingrediente?')) frm.submit();
+            });
+        });
+
+        // DataTable
+        $(function () {
+            const $tbl = $('#tbl-ingredientes');
+            if ($.fn.DataTable.isDataTable($tbl)) {
+                $tbl.DataTable().clear().destroy();
+            }
+            $tbl.DataTable({ order: [[0, 'asc']] });
+        });
+    </script>
+}

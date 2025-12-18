@@ -1,0 +1,45 @@
+﻿@{
+    ViewData["Title"] = "Home";
+    var isAdmin = User?.IsInRole("Admin") ?? false;
+}
+
+<div class="text-center">
+    <h1 class="display-4">Bienvenido a Pancheria</h1>
+    <p>Accedé a las secciones principales del sistema:</p>
+</div>
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-2 mb-2">
+        <a asp-controller="Productos" asp-action="Index" class="btn btn-outline-primary w-100">
+            <i class="fa-solid fa-hotdog"></i> Productos
+        </a>
+    </div>
+
+    <div class="col-md-2 mb-2">
+        <a asp-controller="Ingrediente" asp-action="Index" class="btn btn-outline-success w-100">
+            <i class="fa-solid fa-carrot me-1"></i> Ingredientes
+        </a>
+    </div>
+
+    <div class="col-md-2 mb-2">
+        <a asp-controller="Compras" asp-action="Index" class="btn btn-outline-info w-100">
+            <i class="fa-solid fa-truck-ramp-box me-1"></i> Compras
+        </a>
+    </div>
+
+    <div class="col-md-2 mb-2">
+        <a asp-controller="Ventas" asp-action="Index" class="btn btn-outline-warning w-100">
+            <i class="fa-solid fa-cash-register me-1"></i> Ventas
+        </a>
+    </div>
+
+    @if (isAdmin)
+    {
+        <div class="col-md-2 mb-2">
+            <!-- Usa la ruta nombrada del AdminUsuariosController -->
+            <a asp-route="AdminUsuarios_Index" class="btn btn-outline-dark w-100">
+                <i class="fa-solid fa-users-gear me-1"></i> Usuarios
+            </a>
+        </div>
+    }
+</div>
